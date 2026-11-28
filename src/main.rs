@@ -1,11 +1,16 @@
-use crate::bump::LockedBumpAllocator;
+use crate::freelist::LockedFreeListAllocator;
 
 mod bump;
+mod freelist;
 mod spin;
+
 const HEAP_SIZE: usize = 1024 * 1024;
-static mut HEAP: [u8; HEAP_SIZE] = [0; HEAP_SIZE];
+#[repr(align(16))]
+struct Heap([u8; HEAP_SIZE]);
+
+static mut HEAP: Heap = Heap([0; HEAP_SIZE]);
 #[global_allocator]
-static ALLOC: LockedBumpAllocator = LockedBumpAllocator::new(0, 0);
+static ALLOC: LockedFreeListAllocator = LockedFreeListAllocator::new();
 fn main() {
     for i in 0.. {
         let s = String::from("hello");

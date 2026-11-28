@@ -58,7 +58,7 @@ impl BumpAllocator {
     }
     pub fn alloc(&mut self, size: usize, align: usize) -> Option<usize> {
         let start = align_up(self.next, align);
-        let end = start + size;
+        let end = start.checked_add(size).unwrap();
         if end > self.heap_end {
             return None;
         }
